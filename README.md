@@ -25,11 +25,14 @@ Claude Code picks the skill up automatically. Ask for a chatbot ("add a RAG bot 
 
 ## How it works
 
+The complete flow — every pipeline, conditional check, trace and eval gate as diagrams — is in [`references/pipeline-flow.md`](references/pipeline-flow.md).
+
 The skill walks through twelve steps: discover the app's data → write a pipeline decision record and get it approved → scaffold config and storage → connectors → ingestion → answer API → widget → verify security and governance → verify observability → evaluate → operate → report. No code is written before the decision record is approved, and nothing ships without passing the eval gates.
 
 ```
 SKILL.md                         the workflow and non-negotiables (start here)
 references/
+  pipeline-flow.md               the complete flow as diagrams and tables (see the system at a glance)
   pipeline.md                    stage-by-stage rules and data model
   connectors.md                  public, internal and tool connectors
   retrieval-and-grounding.md     search, rerank, prompt, citations, languages
@@ -62,6 +65,7 @@ Improvements are welcome through issues and pull requests. Keep changes generic 
 
 ## Changelog
 
+- **1.1.0** — added `references/pipeline-flow.md`: the complete pipeline flow as Mermaid diagrams and tables.
 - **1.0.0** — initial release: public and internal modes, governed ingestion, permission-aware hybrid retrieval, guardrails C0–C10, LangSmith observability and cost tracking, evaluation gates, governance checklist.
 
 ## Licence

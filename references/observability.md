@@ -27,6 +27,7 @@ Every trace carries metadata: `tenant`, `environment`, `pipelineVersion`, `embed
 | `sync.trigger` | chain | trigger (webhook/cron/cli), scope (full/source/document) |
 | `connector.list:<source>` | tool | ids listed, duration |
 | `connector.fetch:<source>` | tool | docs fetched, failed ids + errors |
+| `ingest.govern` | chain | docs excluded (no ACL, restricted), PII values redacted, counts per classification, ACL-only updates |
 | `ingest.clean_chunk` | chain | docs in, docs dropped (empty, duplicate), chunks out, tokens |
 | `ingest.embed` | embedding | batches, input tokens, cost, latency, retries |
 | `ingest.upsert` | tool | added, updated, unchanged, deleted |
@@ -36,6 +37,7 @@ Every trace carries metadata: `tenant`, `environment`, `pipelineVersion`, `embed
 
 | Span | run_type | Records |
 |---|---|---|
+| `guard.identity` | chain | internal mode: session valid, principals hash, clearance (never the principal list itself) |
 | `guard.input` | chain | verdict (pass / reject reason), question length |
 | `cache.lookup` | tool | hit / miss |
 | `query.rewrite` | llm | skipped or rewritten question, model, tokens, cost |

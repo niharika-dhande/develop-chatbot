@@ -48,7 +48,7 @@ Three independent pipelines share the store and the observability layer:
 | **Retrieval** | per question | identity (C0, internal) → input guardrails (C1–C3) → cache (C4) → rewrite (C5) → type filter (C6) → **permission-filtered** hybrid search → candidates? (C7) → rerank → threshold (C8) |
 | **Generation** | per answerable question | build context (+ read-only tools for live data) → Claude answer → citation check (C9) → output guardrails + DLP (C10) → stream, log, audit, feedback |
 
-Read `references/pipeline.md` for every stage's rules and the data model, `references/guardrails-and-checks.md` for the guardrails, hybrid search steps and the C0–C10 checks, and `references/observability.md` for tracing and cost.
+**See the whole system at a glance — every pipeline, check, trace and gate as diagrams and tables — in `references/pipeline-flow.md`.** Read `references/pipeline.md` for every stage's rules and the data model, `references/guardrails-and-checks.md` for the guardrails, hybrid search steps and the C0–C10 checks, and `references/observability.md` for tracing and cost.
 
 ## Workflow
 
@@ -162,6 +162,7 @@ Per client, only these change: `chatbot.config.ts` (tenant, persona, sources, fa
 
 | File | Use |
 |---|---|
+| `references/pipeline-flow.md` | The complete flow: overview, modes, ingestion, retrieval, hybrid search, generation, checks C0–C10, request sequence, security layers, trace tree, eval loop, build order (Mermaid diagrams + tables) |
 | `references/pipeline.md` | Stage-by-stage rules, data model, chunking, scaling |
 | `references/connectors.md` | Sanity, crawl, database and file connectors; adding new ones; worked example (PromptAtWork) |
 | `references/retrieval-and-grounding.md` | Hybrid search, rerank, thresholds, prompt, citations, history, languages |
