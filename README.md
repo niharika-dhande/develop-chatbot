@@ -85,7 +85,7 @@ This is a design-and-build guide with a reference implementation, not a packaged
 
 ## Contributing
 
-Improvements are welcome through issues and pull requests. Keep changes generic (no client data), update the eval guidance when behaviour changes, and record notable changes in the changelog below.
+Anyone can use, clone and pull this skill. Changes come in only through pull requests from a fork, and the owner reviews and merges each one; `main` is protected against direct and force pushes. See [CONTRIBUTING.md](CONTRIBUTING.md) for the steps. Keep changes generic (no client data), update the eval guidance when behaviour changes, and record notable changes in the changelog below.
 
 ## Changelog
 
