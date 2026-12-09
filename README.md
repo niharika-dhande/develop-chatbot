@@ -1,0 +1,69 @@
+# develop-chatbot — a Claude Code skill for governed RAG chatbots
+
+One source of truth for building RAG chatbots in any application: a public **"ask this website"** bot, or an **internal knowledge bot** over an organisation's documents, meetings, wikis, tickets and databases. It gives Claude Code (and the developer) a fixed, reviewed pipeline instead of reinventing one per project:
+
+- **Connectors** for a CMS (Sanity), a crawled website, databases, files, drives, wikis, meeting notes and ticketing tools — plus read-only tools for live transactional data.
+- **Governed ingestion**: classification, access lists read from the source system, PII redaction, retention, deny by default.
+- **Permission-aware hybrid retrieval**: vector + keyword search merged with Reciprocal Rank Fusion, filtered by the user's access before ranking, then reranked.
+- **Grounded generation**: Claude answers only from retrieved sources, cites every claim, and refuses when the evidence is weak; citations are verified on the server.
+- **Guardrails**: ten conditional checks (C0–C10) from identity and rate limits to output DLP, each with a fixed action.
+- **Observability and cost**: every stage traced in LangSmith, every question and sync run logged with tokens and cost; monthly per-client cost reports.
+- **Evaluation**: a test set with release gates (including permission-isolation tests), offline experiments and online evals.
+- **AI security and governance**: audit trail, vendor register, retention and erasure, incident response, compliance mapping, and a sign-off checklist.
+
+## Install
+
+Personal (available in every project):
+
+```bash
+git clone https://github.com/niharika-dhande/develop-chatbot.git ~/.claude/skills/develop-chatbot
+```
+
+Per project (shared with everyone working on that repo): clone or copy it into `.claude/skills/develop-chatbot/` in the project.
+
+Claude Code picks the skill up automatically. Ask for a chatbot ("add a RAG bot to this site", "build a knowledge bot over our Drive and meeting notes") or name it ("use develop-chatbot").
+
+## How it works
+
+The skill walks through twelve steps: discover the app's data → write a pipeline decision record and get it approved → scaffold config and storage → connectors → ingestion → answer API → widget → verify security and governance → verify observability → evaluate → operate → report. No code is written before the decision record is approved, and nothing ships without passing the eval gates.
+
+```
+SKILL.md                         the workflow and non-negotiables (start here)
+references/
+  pipeline.md                    stage-by-stage rules and data model
+  connectors.md                  public, internal and tool connectors
+  retrieval-and-grounding.md     search, rerank, prompt, citations, languages
+  guardrails-and-checks.md       guardrails, hybrid search steps, checks C0–C10
+  observability.md               LangSmith span design, logs, cost, alerts
+  evaluation.md                  eval set, LangSmith experiments, release gates
+  security.md                    threat model and controls
+  governance.md                  modes, classification, ACLs, PII, audit, retention, compliance
+templates/
+  pipeline-decision.md           decision record for the owner to approve
+  governance-checklist.md        go-live sign-off
+  chatbot.config.example.ts      per-app configuration
+  schema.sql                     Postgres + pgvector schema, RLS, audit, hybrid search function
+  connector.example.ts           connector interface and skeleton
+  system-prompt.md               the grounded answer prompt
+  eval-set.example.jsonl         eval set format
+```
+
+## Defaults
+
+Postgres + pgvector (e.g. Supabase) as the store, Claude for answers, Voyage AI for embeddings and reranking, LangSmith for tracing and evals. All are configuration: model names, the embedding dimension and prices live in `chatbot.config.ts`, so check the providers' current model names and prices when you build.
+
+## Status and disclaimer
+
+This is a design-and-build guide with templates, not a packaged library: Claude Code writes the implementation into your application following it. The SQL schema and templates should be reviewed and tested in your environment. Compliance notes (DPDP Act, GDPR, EU AI Act, ISO/IEC 42001, SOC 2) are engineering guidance, not legal advice.
+
+## Contributing
+
+Improvements are welcome through issues and pull requests. Keep changes generic (no client data), update the eval guidance when behaviour changes, and record notable changes in the changelog below.
+
+## Changelog
+
+- **1.0.0** — initial release: public and internal modes, governed ingestion, permission-aware hybrid retrieval, guardrails C0–C10, LangSmith observability and cost tracking, evaluation gates, governance checklist.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE). Created by Niharika Dhande ([Prompt at Work](https://promptatwork.com)).
