@@ -1,0 +1,21 @@
+{
+  "name": "__TENANT__-chatbot",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/core", "packages/widget", "apps/api"],
+  "scripts": {
+    "dev": "npm run build -w packages/widget && npm run dev -w apps/api",
+    "build": "npm run build -w packages/widget && npm run build -w apps/api",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:up": "docker compose up -d db",
+    "db:migrate": "node --env-file=.env scripts/migrate.mjs",
+    "sync": "tsx --env-file=.env scripts/sync.ts",
+    "eval": "tsx --env-file=.env scripts/eval.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": { "node": ">=20.6" }
+}

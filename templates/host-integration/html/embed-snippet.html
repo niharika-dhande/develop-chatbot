@@ -1,0 +1,12 @@
+<!--
+  Any website (plain HTML, WordPress, Webflow, Shopify): paste before </body>.
+  Pin an exact widget version; upgrade by changing it. Allow both origins in the site's CSP:
+    script-src https://cdn.jsdelivr.net;  connect-src https://chatbot.__SITE_HOST__;
+-->
+<script src="https://cdn.jsdelivr.net/npm/__WIDGET_PACKAGE__@1.0.0/dist/widget.js" defer></script>
+<rag-chatbot
+  api-url="https://chatbot.__SITE_HOST__"
+  site-key="pk___TENANT__"
+  title="Ask __TENANT_TITLE__"
+  greeting="Hi! Ask me anything about this site."
+  accent="#2563eb"></rag-chatbot>

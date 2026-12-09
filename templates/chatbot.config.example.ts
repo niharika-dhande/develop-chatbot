@@ -47,7 +47,7 @@ export const chatbotConfig = {
   // Order = priority when two sources hold the same content. Structured sources first.
   sources: [
     { name: "sanity", enabled: true },
-    { name: "testimonials", enabled: true }, // Supabase, status = 'PUBLISHED'
+    { name: "testimonials", enabled: false }, // Supabase, status = 'PUBLISHED' — enable after writing its connector
     {
       name: "website",
       enabled: true,
@@ -81,7 +81,7 @@ export const chatbotConfig = {
     temperature: 0.2,
     maxTokens: 600,
     historyTurns: 6,
-    streamMode: "live", // "buffered" = release only after citation + output checks (C9, C10)
+    streamMode: "live" as "live" | "buffered", // "buffered" = release only after citation + output checks (C9, C10)
   },
 
   // C6: words in the question that narrow the search to one content type (retried without filter if empty).
@@ -124,6 +124,7 @@ export const chatbotConfig = {
   },
 
   security: {
+    siteKey: "pk_promptatwork", // public tenant id sent by the widget as X-Site-Key (not a secret)
     allowedOrigins: ["https://promptatwork.com", "http://localhost:3000"],
     logRetentionDays: 90,
   },

@@ -12,6 +12,8 @@ The source of truth for every RAG bot. It builds one pattern into any applicatio
 | `public` | a website's visitors; published content only | the base pipeline |
 | `internal` | signed-in staff, clients or partners; confidential documents, meetings, tickets, databases | SSO identity, classification, permission-aware retrieval, PII redaction, audit trail, retention, vendor controls, governance sign-off (`references/governance.md`) |
 
+**Architecture: the chatbot is its own repository** (`<client>-chatbot`), separate from the website repo, joined by a small versioned contract: an embeddable widget, a chat API, a content-sync webhook and (internal mode) a signed identity token. Read `references/architecture.md` for the topology and `references/integration.md` for the exact commands on both sides.
+
 Never start writing code before step 2 is approved. Most RAG failures (hallucination, stale answers, leaked drafts) are pipeline decisions made by accident.
 
 ## The pipeline at a glance
@@ -83,28 +85,40 @@ Defaults to keep unless the app gives a reason not to:
 
 **Stop and show the record to the owner.** Their answers are decisions; don't re-ask them later.
 
-### 3. Scaffold config and storage
+### 3. Scaffold the chatbot repository, config and storage
 
-- `chatbot.config.ts` from `templates/chatbot.config.example.ts`: tenant, persona, sources, models, retrieval thresholds, limits, allowed origins.
-- The migration from `templates/schema.sql` (pgvector, HNSW index, full-text index, hybrid search function, row-level security that blocks all client access).
+Create the separate chatbot repo next to the website repo with the scaffold, which fills every placeholder and copies config, schema, eval set, decision record, governance checklist and the website-side templates:
+
+```bash
+node <this-skill>/scripts/scaffold.mjs --dest ../<client>-chatbot --tenant <client> --site-url https://<site> [--widget-package @<scope>/chatbot-widget]
+cd ../<client>-chatbot && npm install && cp .env.example .env && npm run db:up && npm run db:migrate
+```
+
+The generated code (`templates/chatbot-service/`) already implements the pipeline, checks C0–C10, tracing, cost logging and the widget; the remaining steps fill in what is client-specific and verify it. Then:
+
+
+- `packages/core/src/chatbot.config.ts` (from `templates/chatbot.config.example.ts`): tenant, mode, persona, sources, models, retrieval thresholds, limits, site key, allowed origins, governance, prices.
+- `db/migrations/001_init.sql` from `templates/schema.sql` (pgvector, HNSW index, full-text index, hybrid search function, row-level security that blocks all client access).
 - Env vars: `ANTHROPIC_API_KEY`, `VOYAGE_API_KEY`, DB URL/service key, `CHATBOT_SYNC_SECRET`, `LANGSMITH_TRACING`, `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT`. All server-only.
-- A `redact()` helper and a `trace()` wrapper (LangSmith `traceable` + DB row) exist **before** any pipeline code, so every stage is instrumented from its first line. See `references/observability.md`.
+- `packages/core/src/redact.ts` and `trace.ts` (LangSmith `traceable` + DB row) exist **before** any pipeline code, so every stage is instrumented from its first line. See `references/observability.md`.
 
 ### 4. Build the connectors
 
-One connector per source, implementing the interface in `templates/connector.example.ts`. Read `references/connectors.md` for the Sanity, website-crawl, database, file and internal (drive, wiki, meetings, ticketing) connectors, the tool pattern for transactional data, and the rules every connector follows (access decided at the source, canonical URL, stable ID, `updatedAt`, content hash). Every document carries `access` — classification and allowed principals — or it is skipped.
+One connector per source in `packages/core/src/connectors/` (Sanity and website crawl are generated; fill the Sanity `TYPES` from the website's own GROQ filters), implementing the interface in `connectors/types.ts`; register new ones in `connectors/index.ts`. Read `references/connectors.md` for the Sanity, website-crawl, database, file and internal (drive, wiki, meetings, ticketing) connectors, the tool pattern for transactional data, and the rules every connector follows (access decided at the source, canonical URL, stable ID, `updatedAt`, content hash). Every document carries `access` — classification and allowed principals — or it is skipped.
 
 ### 5. Build the ingestion job
 
-`scripts/chatbot-sync.ts` (CLI) and `POST /api/chatbot/sync` (webhook/cron, secret-protected). Pipeline: normalize → clean → dedupe → chunk → context header → embed in batches → upsert by content hash → delete what the source no longer has → write a `sync_runs` report. Re-running with no changes must do nothing and cost nothing. Rules: `references/pipeline.md`.
+Generated as `packages/core/src/ingest/` with `scripts/sync.ts` (CLI) and `POST /v1/sync` (Sanity-signed webhook or bearer secret for cron). Pipeline: normalize → clean → dedupe → chunk → context header → embed in batches → upsert by content hash → delete what the source no longer has → write a `sync_runs` report. Re-running with no changes must do nothing and cost nothing. Rules: `references/pipeline.md`.
 
 ### 6. Build the answer API
 
-`POST /api/chatbot` (streaming). Build retrieval and generation as two separate functions (`retrieve()` returns ranked chunks or a refusal verdict; `generate()` takes chunks and returns a checked answer), so each can be tested and evaluated alone. The order and the conditional checks (C0–C10) are fixed — implement them exactly as `references/guardrails-and-checks.md` lays out, each as a traced span with its verdict. Read that file, `references/retrieval-and-grounding.md` and `references/security.md` before writing it.
+Generated as `POST /v1/chat` (NDJSON stream, `apps/api/src/app.ts`) over `packages/core/src/answer/`. Retrieval and generation are two separate functions (`retrieve()` returns ranked chunks or a refusal verdict; `generate()` takes chunks and returns a checked answer), so each can be tested and evaluated alone. The order and the conditional checks (C0–C10) are fixed — implement them exactly as `references/guardrails-and-checks.md` lays out, each as a traced span with its verdict. Read that file, `references/retrieval-and-grounding.md` and `references/security.md` before writing it.
 
-### 7. Add the widget
+### 7. Embed the widget in the website
 
-A small client component (or a script tag for non-React sites) that calls the API, streams the answer, shows **sources under every answer**, a disclaimer line, a 👍/👎 feedback button, and a "Talk to a human" link from config. It follows the site's design tokens, is keyboard-accessible, and works on phones. Never put keys or the system prompt in the client.
+In the **website repo**, follow `references/integration.md` Part B: script tag (any site) or npm package (React/Next.js), the env vars, CSP, the Sanity webhook to `/v1/sync`, the website origins in `security.allowedOrigins`, and in internal mode the token route (`templates/host-integration/nextjs/api-chatbot-token-route.ts`). Develop both repos together with Part C (side-by-side folders, VS Code workspace, `claude --add-dir`, local widget). The widget itself (`packages/widget`, a web component published to npm/CDN):
+
+A small component that calls the API, streams the answer, shows **sources under every answer**, a disclaimer line, a 👍/👎 feedback button, and a "Talk to a human" link from config. It follows the site's design tokens, is keyboard-accessible, and works on phones. Never put keys or the system prompt in the client.
 
 ### 8. Verify security and governance (compulsory; blocking in internal mode)
 
@@ -162,6 +176,11 @@ Per client, only these change: `chatbot.config.ts` (tenant, persona, sources, fa
 
 | File | Use |
 |---|---|
+| `references/architecture.md` | Separate-repo architecture, the four-touchpoint contract, repo layout, layering, environments, deployment, security boundaries |
+| `references/integration.md` | Commands for both repos: scaffold, embed (script tag / npm / iframe), env vars, CSP, webhooks, token route, local development of both, release and upgrade flow, troubleshooting |
+| `scripts/scaffold.mjs` | Creates a new chatbot repository from the templates with every placeholder filled |
+| `templates/chatbot-service/` | The reference implementation: `apps/api` (Hono), `packages/core` (pipeline, checks, governance, tracing), `packages/widget` (web component + React), migrations, scripts, `docs/CONTRACT.md` |
+| `templates/host-integration/` | Website-side files: Next.js `ChatbotWidget.tsx`, internal-mode token route, plain HTML snippet |
 | `references/pipeline-flow.md` | The complete flow: overview, modes, ingestion, retrieval, hybrid search, generation, checks C0–C10, request sequence, security layers, trace tree, eval loop, build order (Mermaid diagrams + tables) |
 | `references/pipeline.md` | Stage-by-stage rules, data model, chunking, scaling |
 | `references/connectors.md` | Sanity, crawl, database and file connectors; adding new ones; worked example (PromptAtWork) |

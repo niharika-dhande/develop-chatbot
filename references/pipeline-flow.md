@@ -16,6 +16,7 @@ The whole system on one page: every pipeline, every conditional check, what is t
 10. [Observability: traces, logs and cost](#10-observability-traces-logs-and-cost)
 11. [Evaluation loop](#11-evaluation-loop)
 12. [Build order](#12-build-order)
+13. [System architecture: two repositories](#13-system-architecture-two-repositories)
 
 ---
 
@@ -422,3 +423,35 @@ flowchart LR
 | 7 | chat widget | `SKILL.md` step 7 |
 | 8–10 | passing checks, traces and eval gates | `governance.md`, `observability.md`, `evaluation.md` |
 | 11–12 | dashboards, reports, handover | `observability.md` |
+
+---
+
+## 13. System architecture: two repositories
+
+The chatbot is its own repository, embedded into the website through four touchpoints. Details and commands: `architecture.md`, `integration.md`; code: `templates/chatbot-service/`, `templates/host-integration/`.
+
+```mermaid
+flowchart LR
+    subgraph WEB["Website repo"]
+        P["Pages"] --> WG["&lt;rag-chatbot&gt; widget<br/>script tag or npm"]
+        TK["/api/chatbot-token<br/>internal mode"]
+    end
+    subgraph BOT["Chatbot repo"]
+        API["apps/api<br/>/v1/chat · /v1/feedback · /v1/sync"]
+        CORE["packages/core<br/>pipelines, checks, governance, tracing"]
+        WP["packages/widget<br/>published to npm / CDN"]
+    end
+    CMS["CMS"] -->|"3 · webhook"| API
+    WP -->|"1 · versioned widget"| WG
+    WG -->|"2 · chat API"| API
+    TK -->|"4 · signed identity token"| WG
+    API --> CORE
+    CORE --> DB[("Postgres + pgvector")]
+```
+
+| Touchpoint | Website side | Chatbot side |
+|---|---|---|
+| 1 Widget | script tag / `npm install`, env vars, CSP | `packages/widget`, semver releases |
+| 2 Chat API | origin + site key | `/v1/chat`, `/v1/feedback`, CORS allowlist, `docs/CONTRACT.md` |
+| 3 Content sync | nothing (CMS calls the chatbot) | `/v1/sync`, nightly cron |
+| 4 Identity (internal) | token route signs a 5-minute JWT | `auth/embed-token.ts` verifies it |

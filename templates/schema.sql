@@ -132,6 +132,18 @@ create trigger chatbot_audit_no_change before update or delete on chatbot_audit
   for each row execute function chatbot_audit_append_only();
 -- Retention purges of the audit table run as a separate, audited maintenance role that may disable this trigger.
 
+-- C4 answer cache: keyed by tenant + normalized question + pipeline version + access (principals, clearance).
+-- Cleared on every sync run. Internal deployments may disable it in config.
+create table if not exists chatbot_answer_cache (
+  tenant      text        not null,
+  key         text        not null,
+  answer      text        not null,
+  sources     jsonb       not null default '[]',
+  created_at  timestamptz not null default now(),
+  primary key (tenant, key)
+);
+alter table chatbot_answer_cache enable row level security;
+
 -- Row-level security: no client (anon/authenticated) access to any chatbot table.
 alter table chatbot_documents enable row level security;
 alter table chatbot_chunks    enable row level security;

@@ -23,6 +23,17 @@ Per project (shared with everyone working on that repo): clone or copy it into `
 
 Claude Code picks the skill up automatically. Ask for a chatbot ("add a RAG bot to this site", "build a knowledge bot over our Drive and meeting notes") or name it ("use develop-chatbot").
 
+## Quick start
+
+```bash
+# next to your website repo
+node ~/.claude/skills/develop-chatbot/scripts/scaffold.mjs --dest ../<client>-chatbot --tenant <client> --site-url https://<site>
+cd ../<client>-chatbot && npm install && cp .env.example .env
+npm run db:up && npm run db:migrate && npm run sync -- --scope full && npm run dev
+```
+
+Then embed the widget in the website (`references/integration.md`).
+
 ## How it works
 
 The complete flow — every pipeline, conditional check, trace and eval gate as diagrams — is in [`references/pipeline-flow.md`](references/pipeline-flow.md).
@@ -31,7 +42,10 @@ The skill walks through twelve steps: discover the app's data → write a pipeli
 
 ```
 SKILL.md                         the workflow and non-negotiables (start here)
+scripts/scaffold.mjs             creates a new chatbot repository from the templates
 references/
+  architecture.md                chatbot as its own repo: contract, layout, deploy, security boundaries
+  integration.md                 commands for both repos: embed, env, CSP, webhooks, local dev, releases
   pipeline-flow.md               the complete flow as diagrams and tables (see the system at a glance)
   pipeline.md                    stage-by-stage rules and data model
   connectors.md                  public, internal and tool connectors
@@ -42,6 +56,8 @@ references/
   security.md                    threat model and controls
   governance.md                  modes, classification, ACLs, PII, audit, retention, compliance
 templates/
+  chatbot-service/               reference implementation: apps/api (Hono), packages/core, packages/widget, migrations, scripts
+  host-integration/              website side: Next.js widget component, token route, HTML snippet
   pipeline-decision.md           decision record for the owner to approve
   governance-checklist.md        go-live sign-off
   chatbot.config.example.ts      per-app configuration
@@ -57,7 +73,7 @@ Postgres + pgvector (e.g. Supabase) as the store, Claude for answers, Voyage AI 
 
 ## Status and disclaimer
 
-This is a design-and-build guide with templates, not a packaged library: Claude Code writes the implementation into your application following it. The SQL schema and templates should be reviewed and tested in your environment. Compliance notes (DPDP Act, GDPR, EU AI Act, ISO/IEC 42001, SOC 2) are engineering guidance, not legal advice.
+This is a design-and-build guide with a reference implementation, not a packaged library: the scaffold generates a chatbot repository that type-checks and builds, and Claude Code completes the client-specific parts (connectors, config, persona) following the guide. The SQL schema and templates should be reviewed and tested in your environment. Compliance notes (DPDP Act, GDPR, EU AI Act, ISO/IEC 42001, SOC 2) are engineering guidance, not legal advice.
 
 ## Contributing
 
@@ -65,6 +81,7 @@ Improvements are welcome through issues and pull requests. Keep changes generic 
 
 ## Changelog
 
+- **1.2.0** — separate-repository architecture and integration guide, reference implementation of the chatbot service (API, core pipeline with checks C0–C10, tracing and cost logging, embeddable widget), website-side templates, and `scripts/scaffold.mjs`.
 - **1.1.0** — added `references/pipeline-flow.md`: the complete pipeline flow as Mermaid diagrams and tables.
 - **1.0.0** — initial release: public and internal modes, governed ingestion, permission-aware hybrid retrieval, guardrails C0–C10, LangSmith observability and cost tracking, evaluation gates, governance checklist.
 

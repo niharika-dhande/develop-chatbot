@@ -1,0 +1,14 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: chatbot
+    ports:
+      - "54329:5432"
+    volumes:
+      - chatbot-db:/var/lib/postgresql/data
+
+volumes:
+  chatbot-db:
