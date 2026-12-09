@@ -12,7 +12,9 @@
     --blue:#3B82F6; --violet:#8B5CF6; --cyan:#22D3EE; --amber:#F59E0B; --green:#34D399;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:3840px;height:2160px;background:var(--bg);overflow:hidden}
+  html,body{width:100%;height:100%;background:var(--bg);overflow:hidden}
+  /* The design is drawn at 3840x2160 and scaled to fit any window; at 3840x2160 the scale is 1. */
+  #stage{position:absolute;left:0;top:0;width:3840px;height:2160px;transform-origin:0 0}
   body{font-family:Geist,system-ui,sans-serif;color:var(--ink);position:relative}
   .bg{position:absolute;inset:0;
     background:
@@ -69,6 +71,7 @@
 </style>
 </head>
 <body>
+<div id="stage">
 <div class="bg"></div>
 <div class="wrap">
   <header>
@@ -203,5 +206,14 @@
   </div>
 </div>
 <footer><span>Grounded · Cited · Permission-aware · Traced · Priced · Measured</span><span>github.com/niharika-dhande/develop-chatbot</span></footer>
+</div>
+<script>
+  function fit(){
+    var st=document.getElementById("stage"), w=innerWidth, h=innerHeight;
+    var k=Math.min(w/3840, h/2160);
+    st.style.transform="translate("+(w-3840*k)/2+"px,"+(h-2160*k)/2+"px) scale("+k+")";
+  }
+  addEventListener("resize", fit); fit();
+</script>
 </body>
 </html>
