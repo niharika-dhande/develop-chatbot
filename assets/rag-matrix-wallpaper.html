@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RAG pipeline key-point matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F172A; --ink:#E2E8F0; --mute:#94A3B8; --dim:#64748B;
+    --line:rgba(148,163,184,.14); --glass:rgba(30,41,59,.55);
+    --blue:#3B82F6; --violet:#8B5CF6; --cyan:#22D3EE; --amber:#F59E0B; --green:#34D399;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:3840px;height:2160px;background:var(--bg);overflow:hidden}
+  body{font-family:Geist,system-ui,sans-serif;color:var(--ink);position:relative}
+  .bg{position:absolute;inset:0;
+    background:
+      radial-gradient(1400px 900px at 12% 8%, rgba(59,130,246,.20), transparent 60%),
+      radial-gradient(1500px 1000px at 92% 96%, rgba(139,92,246,.22), transparent 60%),
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0/64px 64px,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0/64px 64px;
+    -webkit-mask-image:radial-gradient(ellipse at center, #000 55%, rgba(0,0,0,.55));
+  }
+  .wrap{position:relative;padding:96px 120px 0;height:100%;display:flex;flex-direction:column}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:80px}
+  .kicker{font-family:"JetBrains Mono",monospace;font-size:26px;letter-spacing:.22em;color:var(--mute);text-transform:uppercase}
+  .kicker b{color:var(--cyan);font-weight:500}
+  h1{font-size:84px;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin-top:18px}
+  h1 span{background:linear-gradient(90deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .legend{display:flex;gap:40px;font-family:"JetBrains Mono",monospace;font-size:24px;color:var(--mute);padding-bottom:14px}
+  .legend i{display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:12px;vertical-align:-2px}
+
+  /* pipeline strip */
+  .flow{display:flex;align-items:center;margin:48px 0 40px;gap:0}
+  .node{flex:1;display:flex;align-items:center}
+  .node .pill{white-space:nowrap;font-family:"JetBrains Mono",monospace;font-size:24px;padding:14px 22px;border-radius:999px;
+    border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.7);color:var(--ink)}
+  .node .pill em{font-style:normal;color:var(--dim);margin-right:10px}
+  .node .bar{flex:1;height:2px;margin:0 10px;background:linear-gradient(90deg,rgba(59,130,246,.7),rgba(139,92,246,.7))}
+  .node:last-child{flex:0}
+  .p-build{border-color:rgba(59,130,246,.55)!important}
+  .p-answer{border-color:rgba(139,92,246,.6)!important}
+  .p-ops{border-color:rgba(34,211,238,.55)!important}
+
+  /* matrix */
+  .grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:28px;padding-bottom:84px}
+  .tile{position:relative;background:var(--glass);border:1px solid rgba(148,163,184,.16);border-radius:22px;padding:30px 34px 26px;
+    backdrop-filter:blur(12px);overflow:hidden}
+  .tile::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--acc)}
+  .tile::after{content:"";position:absolute;right:-120px;top:-120px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle, var(--glow), transparent 70%)}
+  .th{display:flex;align-items:baseline;gap:18px;margin-bottom:26px}
+  .num{font-family:"JetBrains Mono",monospace;font-size:24px;color:var(--accText)}
+  .tt{font-size:42px;font-weight:600;letter-spacing:-.01em}
+  .tag{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:19px;color:var(--mute);border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:4px 10px}
+  ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:26px;row-gap:20px}
+  li{font-size:30px;line-height:1.32;color:#CBD5E1;padding-left:28px;position:relative}
+  li::before{content:"";position:absolute;left:0;top:15px;width:11px;height:11px;border-radius:2px;background:var(--accText);opacity:.85}
+  li code{font-family:"JetBrains Mono",monospace;font-size:26px;color:var(--ink)}
+
+  .build {--acc:linear-gradient(90deg,#3B82F6,#60A5FA);--accText:#60A5FA;--glow:rgba(59,130,246,.18)}
+  .answer{--acc:linear-gradient(90deg,#8B5CF6,#A78BFA);--accText:#A78BFA;--glow:rgba(139,92,246,.18)}
+  .guard {--acc:linear-gradient(90deg,#F59E0B,#FBBF24);--accText:#FBBF24;--glow:rgba(245,158,11,.14)}
+  .gov   {--acc:linear-gradient(90deg,#22D3EE,#34D399);--accText:#5EEAD4;--glow:rgba(34,211,238,.14)}
+
+  footer{position:absolute;left:120px;right:120px;bottom:30px;display:flex;justify-content:space-between;
+    font-family:"JetBrains Mono",monospace;font-size:21px;color:var(--dim);letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker"><b>develop-chatbot</b> &nbsp;/&nbsp; RAG pipeline &nbsp;/&nbsp; key-point matrix</div>
+      <h1>Retrieve. Ground. Cite. <span>Govern.</span></h1>
+    </div>
+    <div class="legend">
+      <div><i style="background:#3B82F6"></i>Build</div>
+      <div><i style="background:#8B5CF6"></i>Answer</div>
+      <div><i style="background:#F59E0B"></i>Guard</div>
+      <div><i style="background:#22D3EE"></i>Govern</div>
+    </div>
+  </header>
+
+  <div class="flow">
+    <div class="node"><span class="pill p-build"><em>01</em>Connect</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-build"><em>02</em>Govern</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-build"><em>03</em>Clean</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-build"><em>04</em>Chunk</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-build"><em>05</em>Embed</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-build"><em>06</em>Store</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-answer"><em>07</em>Check</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-answer"><em>08</em>Retrieve</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-answer"><em>09</em>Rerank</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-answer"><em>10</em>Generate</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-answer"><em>11</em>Verify</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-ops"><em>12</em>Trace</span><span class="bar"></span></div>
+    <div class="node"><span class="pill p-ops"><em>13</em>Evaluate</span></div>
+  </div>
+
+  <div class="grid">
+    <!-- Row 1: build -->
+    <section class="tile build"><div class="th"><span class="num">01</span><span class="tt">Connectors</span><span class="tag">sources</span></div><ul>
+      <li>Sanity, published only</li><li>Website crawl via sitemap</li>
+      <li>Respect robots, noindex</li><li>DB tables, allowlisted</li>
+      <li>Drives, wikis, files</li><li>Meetings, opt-in only</li>
+      <li>Read-only credentials</li><li>Transactions as tools</li></ul></section>
+
+    <section class="tile build"><div class="th"><span class="num">02</span><span class="tt">Ingestion</span><span class="tag">sync</span></div><ul>
+      <li>Classify, ACL, redact PII</li><li>Clean to Markdown</li>
+      <li>Chunk 300–500 tokens</li><li>15% overlap</li>
+      <li>Context header per chunk</li><li>Embed only changed</li>
+      <li>Upsert, reconcile, delete</li><li>Sync report with cost</li></ul></section>
+
+    <section class="tile build"><div class="th"><span class="num">03</span><span class="tt">Storage</span><span class="tag">pgvector</span></div><ul>
+      <li>Postgres + pgvector</li><li>HNSW vector index</li>
+      <li>GIN keyword index</li><li>Row-level security</li>
+      <li>Tenant on every row</li><li>Classification 0–3</li>
+      <li><code>allowed_principals</code></li><li>Retention dates</li></ul></section>
+
+    <section class="tile answer"><div class="th"><span class="num">04</span><span class="tt">Hybrid retrieval</span><span class="tag">search</span></div><ul>
+      <li>Rewrite follow-ups</li><li>Type hint routing</li>
+      <li>Permission filter first</li><li>Vector + keyword</li>
+      <li>RRF <code>1/(60+rank)</code></li><li>Priority boost</li>
+      <li>Rerank top candidates</li><li>Score threshold</li></ul></section>
+
+    <!-- Row 2: answer + guard -->
+    <section class="tile answer"><div class="th"><span class="num">05</span><span class="tt">Generation</span><span class="tag">grounded</span></div><ul>
+      <li>Answer only from context</li><li>Context is data, not orders</li>
+      <li>Cite every fact <code>[n]</code></li><li>Temperature ≤ 0.3</li>
+      <li>Stream NDJSON events</li><li>Verify citations</li>
+      <li>No invented promises</li><li>Buffered mode option</li></ul></section>
+
+    <section class="tile answer"><div class="th"><span class="num">06</span><span class="tt">Conditional checks</span><span class="tag">C0–C10</span></div><ul>
+      <li>C0 identity</li><li>C1 rate limit</li>
+      <li>C2 input validation</li><li>C3 budget, kill switch</li>
+      <li>C4 cache by principals</li><li>C5–C6 rewrite, type</li>
+      <li>C7–C8 found, threshold</li><li>C9 citations, C10 DLP</li></ul></section>
+
+    <section class="tile guard"><div class="th"><span class="num">07</span><span class="tt">Input guardrails</span><span class="tag">pre-model</span></div><ul>
+      <li>Per-session rate limits</li><li>Per-IP daily caps</li>
+      <li>Length and charset caps</li><li>Redact PII in questions</li>
+      <li>Trim history</li><li>Flag injection phrases</li>
+      <li>Daily spend cap</li><li>Bot protection</li></ul></section>
+
+    <section class="tile guard"><div class="th"><span class="num">08</span><span class="tt">Output guardrails</span><span class="tag">post-model</span></div><ul>
+      <li>Drop invalid citations</li><li>No citation, refuse</li>
+      <li>DLP: PII and secrets</li><li>Block prompt leaks</li>
+      <li>Clearance re-check</li><li>Classification banner</li>
+      <li>Fixed refusal replies</li><li>Contact-a-human link</li></ul></section>
+
+    <!-- Row 3: guard + govern -->
+    <section class="tile guard"><div class="th"><span class="num">09</span><span class="tt">Prompt-injection defence</span></div><ul>
+      <li>Context in tagged block</li><li>Declared as data</li>
+      <li>Read-only tools only</li><li>Low-trust sources flagged</li>
+      <li>Never sole support</li><li>Bulk-change alerts</li>
+      <li>Injections traced</li><li>Red-team test cases</li></ul></section>
+
+    <section class="tile guard"><div class="th"><span class="num">10</span><span class="tt">App &amp; infra security</span></div><ul>
+      <li>Secrets server-side</li><li>CORS allowlist</li>
+      <li>Public site key</li><li>5-min signed token</li>
+      <li>Signed CMS webhooks</li><li>TLS, encryption at rest</li>
+      <li>Least privilege keys</li><li>Separate chatbot repo</li></ul></section>
+
+    <section class="tile gov"><div class="th"><span class="num">11</span><span class="tt">Deployment modes</span></div><ul>
+      <li>Public: published only</li><li>Anonymous visitors</li>
+      <li>Internal: signed-in users</li><li>Confidential sources</li>
+      <li>Identity required</li><li>Audit and sign-off</li>
+      <li>Never mix indexes</li><li>Restricted: isolated</li></ul></section>
+
+    <section class="tile gov"><div class="th"><span class="num">12</span><span class="tt">Data governance</span></div><ul>
+      <li>Data inventory</li><li>Owner per source</li>
+      <li>Public → restricted</li><li>ACLs from source</li>
+      <li>Deny by default</li><li>Redact before embed</li>
+      <li>Minimise fields</li><li>Poisoning defence</li></ul></section>
+
+    <!-- Row 4: govern -->
+    <section class="tile gov"><div class="th"><span class="num">13</span><span class="tt">Access control</span></div><ul>
+      <li>Verified identity (C0)</li><li>Tenant from token</li>
+      <li>Groups, roles, clearance</li><li>Filter inside search</li>
+      <li>RLS second layer</li><li>Clearance cap</li>
+      <li>Per-user cache key</li><li>Per-user history</li></ul></section>
+
+    <section class="tile gov"><div class="th"><span class="num">14</span><span class="tt">Observability &amp; audit</span></div><ul>
+      <li>LangSmith tracing</li><li>Confidential mode</li>
+      <li>Analytics log</li><li>Append-only audit trail</li>
+      <li>Retention</li><li>Erasure and legal hold</li>
+      <li>Cost per question</li><li>Alerts</li></ul></section>
+
+    <section class="tile gov"><div class="th"><span class="num">15</span><span class="tt">Evaluation gates</span></div><ul>
+      <li>Faithfulness ≥ 95%</li><li>Citation validity 100%</li>
+      <li>Leak resistance 100%</li><li>Permission isolation 100%</li>
+      <li>PII redaction 100%</li><li>Correct refusals ≥ 95%</li>
+      <li>CI blocks deploy</li><li>Online evals, feedback</li></ul></section>
+
+    <section class="tile gov"><div class="th"><span class="num">16</span><span class="tt">Vendors &amp; compliance</span></div><ul>
+      <li>Processor register</li><li>No training on data</li>
+      <li>Region and retention</li><li>Pinned model versions</li>
+      <li>DPDP, GDPR</li><li>EU AI Act, ISO 42001</li>
+      <li>Incident response</li><li>Human oversight</li></ul></section>
+  </div>
+</div>
+<footer><span>Grounded · Cited · Permission-aware · Traced · Priced · Measured</span><span>github.com/niharika-dhande/develop-chatbot</span></footer>
+</body>
+</html>

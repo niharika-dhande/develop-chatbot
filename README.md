@@ -11,6 +11,10 @@ One source of truth for building RAG chatbots in any application: a public **"as
 - **Evaluation**: a test set with release gates (including permission-isolation tests), offline experiments and online evals.
 - **AI security and governance**: audit trail, vendor register, retention and erasure, incident response, compliance mapping, and a sign-off checklist.
 
+![RAG pipeline key-point matrix](assets/rag-matrix-wallpaper-1440p.png)
+
+The whole pipeline on one page: 16 areas, 8 key points each. Also available as a 4K desktop wallpaper ([`assets/rag-matrix-wallpaper-4k.png`](assets/rag-matrix-wallpaper-4k.png)); the source is [`assets/rag-matrix-wallpaper.html`](assets/rag-matrix-wallpaper.html).
+
 ## Install
 
 Personal (available in every project):
@@ -81,6 +85,7 @@ Improvements are welcome through issues and pull requests. Keep changes generic 
 
 ## Changelog
 
+- **1.2.1** — added `assets/`: the RAG pipeline key-point matrix as a 4K and 1440p wallpaper, with its HTML source.
 - **1.2.0** — separate-repository architecture and integration guide, reference implementation of the chatbot service (API, core pipeline with checks C0–C10, tracing and cost logging, embeddable widget), website-side templates, and `scripts/scaffold.mjs`.
 - **1.1.0** — added `references/pipeline-flow.md`: the complete pipeline flow as Mermaid diagrams and tables.
 - **1.0.0** — initial release: public and internal modes, governed ingestion, permission-aware hybrid retrieval, guardrails C0–C10, LangSmith observability and cost tracking, evaluation gates, governance checklist.
