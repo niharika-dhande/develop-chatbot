@@ -1,5 +1,7 @@
 # develop-chatbot — a Claude Code skill for governed RAG chatbots
 
+![develop-chatbot: governed RAG chatbots, one pipeline](assets/social-preview.png)
+
 One source of truth for building RAG chatbots in any application: a public **"ask this website"** bot, or an **internal knowledge bot** over an organisation's documents, meetings, wikis, tickets and databases. It gives Claude Code (and the developer) a fixed, reviewed pipeline instead of reinventing one per project:
 
 - **Connectors** for a CMS (Sanity), a crawled website, databases, files, drives, wikis, meeting notes and ticketing tools — plus read-only tools for live transactional data.
@@ -10,6 +12,8 @@ One source of truth for building RAG chatbots in any application: a public **"as
 - **Observability and cost**: every stage traced in LangSmith, every question and sync run logged with tokens and cost; monthly per-client cost reports.
 - **Evaluation**: a test set with release gates (including permission-isolation tests), offline experiments and online evals.
 - **AI security and governance**: audit trail, vendor register, retention and erasure, incident response, compliance mapping, and a sign-off checklist.
+
+## The pipeline on one page
 
 ![RAG pipeline key-point matrix](assets/rag-matrix-wallpaper-1440p.png)
 
@@ -85,7 +89,7 @@ Improvements are welcome through issues and pull requests. Keep changes generic 
 
 ## Changelog
 
-- **1.2.1** — added `assets/`: the RAG pipeline key-point matrix as a 4K and 1440p wallpaper, with its HTML source.
+- **1.2.1** — added `assets/`: the RAG pipeline key-point matrix as a 4K and 1440p wallpaper, and a 1280×640 social preview card, each with its HTML source.
 - **1.2.0** — separate-repository architecture and integration guide, reference implementation of the chatbot service (API, core pipeline with checks C0–C10, tracing and cost logging, embeddable widget), website-side templates, and `scripts/scaffold.mjs`.
 - **1.1.0** — added `references/pipeline-flow.md`: the complete pipeline flow as Mermaid diagrams and tables.
 - **1.0.0** — initial release: public and internal modes, governed ingestion, permission-aware hybrid retrieval, guardrails C0–C10, LangSmith observability and cost tracking, evaluation gates, governance checklist.

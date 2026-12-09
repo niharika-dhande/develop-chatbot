@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>develop-chatbot social preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+  /* GitHub social preview: drawn at 1280x640, scaled to fit any window. */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#0F172A;overflow:hidden}
+  #stage{position:absolute;left:0;top:0;width:1280px;height:640px;transform-origin:0 0;overflow:hidden;
+    font-family:Geist,system-ui,sans-serif;color:#E2E8F0;
+    background:
+      radial-gradient(560px 380px at 8% 0%, rgba(59,130,246,.28), transparent 65%),
+      radial-gradient(620px 420px at 100% 100%, rgba(139,92,246,.30), transparent 65%),
+      linear-gradient(rgba(148,163,184,.10) 1px, transparent 1px) 0 0/32px 32px,
+      linear-gradient(90deg, rgba(148,163,184,.10) 1px, transparent 1px) 0 0/32px 32px, #0F172A}
+  .pad{position:absolute;inset:0;padding:46px 56px}
+  .kicker{font-family:"JetBrains Mono",monospace;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#94A3B8}
+  .kicker b{color:#22D3EE;font-weight:500}
+  h1{font-size:62px;font-weight:600;letter-spacing:-.025em;line-height:1;margin-top:14px}
+  h1 span{background:linear-gradient(90deg,#3B82F6,#8B5CF6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:21px;color:#CBD5E1;margin-top:14px;max-width:1080px;line-height:1.4}
+  .flow{display:flex;align-items:center;margin-top:28px}
+  .node{flex:1;display:flex;align-items:center}
+  .node:last-child{flex:0}
+  .pill{white-space:nowrap;font-family:"JetBrains Mono",monospace;font-size:13px;padding:6px 10px;border-radius:999px;background:rgba(15,23,42,.8);border:1px solid}
+  .bar{flex:1;height:1.5px;margin:0 5px;background:linear-gradient(90deg,rgba(59,130,246,.7),rgba(139,92,246,.7))}
+  .b{border-color:rgba(59,130,246,.6)} .a{border-color:rgba(139,92,246,.65)} .o{border-color:rgba(34,211,238,.6)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+  .t{position:relative;background:rgba(30,41,59,.62);border:1px solid rgba(148,163,184,.16);border-radius:12px;padding:12px 14px 12px 16px;
+     font-size:17px;font-weight:500;display:flex;gap:10px;align-items:baseline;overflow:hidden}
+  .t::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+  .t em{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--c)}
+  .build{--c:#60A5FA} .answer{--c:#A78BFA} .guard{--c:#FBBF24} .gov{--c:#5EEAD4}
+  .foot{position:absolute;left:56px;right:56px;bottom:30px;display:flex;justify-content:space-between;align-items:center;
+    font-family:"JetBrains Mono",monospace;font-size:14px;color:#94A3B8}
+  .foot .chip{color:#E2E8F0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:5px 10px;margin-left:8px}
+</style>
+</head>
+<body>
+<div id="stage"><div class="pad">
+  <div class="kicker"><b>Claude Code skill</b> &nbsp;/&nbsp; develop-chatbot</div>
+  <h1>Governed RAG chatbots, <span>one pipeline.</span></h1>
+  <p class="sub">Grounded, cited answers that refuse rather than guess. Permission-aware hybrid search, guardrails C0–C10, LangSmith tracing, cost tracking and eval gates.</p>
+
+  <div class="flow">
+    <div class="node"><span class="pill b">Connect</span><span class="bar"></span></div>
+    <div class="node"><span class="pill b">Govern</span><span class="bar"></span></div>
+    <div class="node"><span class="pill b">Clean</span><span class="bar"></span></div>
+    <div class="node"><span class="pill b">Chunk</span><span class="bar"></span></div>
+    <div class="node"><span class="pill b">Embed</span><span class="bar"></span></div>
+    <div class="node"><span class="pill b">Store</span><span class="bar"></span></div>
+    <div class="node"><span class="pill a">Check</span><span class="bar"></span></div>
+    <div class="node"><span class="pill a">Retrieve</span><span class="bar"></span></div>
+    <div class="node"><span class="pill a">Rerank</span><span class="bar"></span></div>
+    <div class="node"><span class="pill a">Generate</span><span class="bar"></span></div>
+    <div class="node"><span class="pill a">Verify</span><span class="bar"></span></div>
+    <div class="node"><span class="pill o">Trace</span><span class="bar"></span></div>
+    <div class="node"><span class="pill o">Evaluate</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="t build"><em>01</em>Connectors</div>
+    <div class="t build"><em>02</em>Ingestion</div>
+    <div class="t build"><em>03</em>Storage</div>
+    <div class="t answer"><em>04</em>Hybrid retrieval</div>
+    <div class="t answer"><em>05</em>Generation</div>
+    <div class="t answer"><em>06</em>Checks C0–C10</div>
+    <div class="t guard"><em>07</em>Input guardrails</div>
+    <div class="t guard"><em>08</em>Output guardrails</div>
+    <div class="t guard"><em>09</em>Prompt-injection defence</div>
+    <div class="t guard"><em>10</em>App &amp; infra security</div>
+    <div class="t gov"><em>11</em>Deployment modes</div>
+    <div class="t gov"><em>12</em>Data governance</div>
+    <div class="t gov"><em>13</em>Access control</div>
+    <div class="t gov"><em>14</em>Observability &amp; audit</div>
+    <div class="t gov"><em>15</em>Evaluation gates</div>
+    <div class="t gov"><em>16</em>Vendors &amp; compliance</div>
+  </div>
+
+  <div class="foot"><span>github.com/niharika-dhande/develop-chatbot</span><span><span class="chip">MIT</span><span class="chip">Sanity · Web · Docs · DBs</span><span class="chip">Public &amp; internal</span></span></div>
+</div></div>
+<script>
+  function fit(){var s=document.getElementById("stage"),w=innerWidth,h=innerHeight,k=Math.min(w/1280,h/640);
+    s.style.transform="translate("+(w-1280*k)/2+"px,"+(h-640*k)/2+"px) scale("+k+")";}
+  addEventListener("resize",fit);fit();
+</script>
+</body>
+</html>
